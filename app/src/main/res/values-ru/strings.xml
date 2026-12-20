@@ -36,6 +36,8 @@
     <string name="filter_shopping">Покупки</string>
     <string name="type_plan">План</string>
     <string name="filter_plan">Планы</string>
+    <string name="open_file">Открыть из файла</string>
+    <string name="open_file_nothing">В этом файле нет заметки</string>
     <string name="plan_comment_hint">Ваша заметка к пункту</string>
     <string name="plan_add_comment">Заметка к пункту</string>
     <string name="plan_show_more">Показать полностью</string>

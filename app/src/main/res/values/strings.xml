@@ -36,6 +36,8 @@
     <string name="filter_shopping">Shopping</string>
     <string name="type_plan">Plan</string>
     <string name="filter_plan">Plans</string>
+    <string name="open_file">Open from file</string>
+    <string name="open_file_nothing">No note in this file</string>
     <string name="plan_comment_hint">Your note on this point</string>
     <string name="plan_add_comment">Note on this point</string>
     <string name="plan_show_more">Show more</string>

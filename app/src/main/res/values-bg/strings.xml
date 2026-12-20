@@ -36,6 +36,8 @@
     <string name="filter_shopping">Пазаруване</string>
     <string name="type_plan">План</string>
     <string name="filter_plan">Планове</string>
+    <string name="open_file">Отвори от файл</string>
+    <string name="open_file_nothing">В този файл няма бележка</string>
     <string name="plan_comment_hint">Вашата бележка към точката</string>
     <string name="plan_add_comment">Бележка към точката</string>
     <string name="plan_show_more">Покажи всичко</string>

@@ -47,21 +47,25 @@ class NotesTransfer @Inject constructor(
     }
 
     // Adds a note for every readable text file, skipping notes the app already has; returns how many
-    suspend fun import(uris: List<Uri>): Int = withContext(Dispatchers.IO) {
+    suspend fun import(uris: List<Uri>): Int = importFiles(uris).count { it.isNew }
+
+    // The note made from each readable file, or the note the app already had with the same content
+    suspend fun importFiles(uris: List<Uri>): List<Imported> = withContext(Dispatchers.IO) {
         val known = notesRepository.observeNotes().first().toMutableList()
         val color = preferencesRepository.current().defaultColorIndex
         val now = System.currentTimeMillis()
-        var imported = 0
-        uris.forEach { uri ->
-            val text = readText(uri) ?: return@forEach
+        uris.mapNotNull { uri ->
+            val text = readText(uri) ?: return@mapNotNull null
             val note = NoteMarkdown.fromMarkdown(text, color, now) { UUID.randomUUID().toString() }
-            if (note.isBlank || known.any { NoteMarkdown.sameContent(it, note) }) return@forEach
-            notesRepository.createNote(note)
-            known += note
-            imported++
+            if (note.isBlank) return@mapNotNull null
+            known.firstOrNull { NoteMarkdown.sameContent(it, note) }?.let { return@mapNotNull Imported(it.id, false) }
+            val id = notesRepository.createNote(note)
+            known += note.copy(id = id)
+            Imported(id, true)
         }
-        imported
     }
+
+    data class Imported(val noteId: Long, val isNew: Boolean)
 
     private fun readText(uri: Uri): String? = runCatching {
         application.contentResolver.openInputStream(uri)?.use { stream ->
