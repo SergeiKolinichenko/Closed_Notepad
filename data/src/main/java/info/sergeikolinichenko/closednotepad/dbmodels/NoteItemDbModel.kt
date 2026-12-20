@@ -1,5 +1,6 @@
 package info.sergeikolinichenko.closednotepad.dbmodels
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -26,5 +27,9 @@ data class NoteItemDbModel(
     val isChecked: Boolean,
     val quantity: String,
     val section: String,
-    val price: Double?
+    val price: Double?,
+    @ColumnInfo(defaultValue = "0")
+    val level: Int = 0,
+    @ColumnInfo(defaultValue = "''")
+    val comment: String = ""
 )

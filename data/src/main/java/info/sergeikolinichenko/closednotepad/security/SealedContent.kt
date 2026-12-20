@@ -20,6 +20,8 @@ internal data class SealedContent(val body: String, val items: List<NoteItem>) {
                         .put(QUANTITY, item.quantity)
                         .put(SECTION, item.section)
                         .apply { item.price?.let { put(PRICE, it) } }
+                        .apply { if (item.level != 0) put(LEVEL, item.level) }
+                        .apply { if (item.comment.isNotEmpty()) put(COMMENT, item.comment) }
                 )
             }
         })
@@ -34,6 +36,8 @@ internal data class SealedContent(val body: String, val items: List<NoteItem>) {
         private const val QUANTITY = "quantity"
         private const val SECTION = "section"
         private const val PRICE = "price"
+        private const val LEVEL = "level"
+        private const val COMMENT = "comment"
 
         fun fromJson(json: String): SealedContent {
             val root = JSONObject(json)
@@ -46,7 +50,10 @@ internal data class SealedContent(val body: String, val items: List<NoteItem>) {
                     isChecked = item.getBoolean(CHECKED),
                     quantity = item.getString(QUANTITY),
                     section = item.getString(SECTION),
-                    price = if (item.has(PRICE)) item.getDouble(PRICE) else null
+                    price = if (item.has(PRICE)) item.getDouble(PRICE) else null,
+                    // Notes sealed before plans existed have neither
+                    level = item.optInt(LEVEL, 0),
+                    comment = item.optString(COMMENT, "")
                 )
             }
             return SealedContent(root.getString(BODY), items)

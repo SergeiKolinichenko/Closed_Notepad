@@ -30,6 +30,7 @@ object NoteConverter {
 
     // Every item becomes a line with a check mark
     fun listToText(note: Note): Note {
+        if (note.type == NoteType.PLAN) return note.copy(type = NoteType.TEXT, body = planToText(note), items = emptyList())
         val body = note.items
             .filter { it.text.isNotBlank() }
             .joinToString("\n") { item ->
@@ -39,4 +40,23 @@ object NoteConverter {
             }
         return note.copy(type = NoteType.TEXT, body = body, items = emptyList())
     }
+
+    // Sections as plain lines, items with check marks indented by level, comments under them
+    fun planToText(note: Note): String = buildString {
+        if (note.body.isNotBlank()) appendLine(note.body.trim())
+        note.items.filter { it.text.isNotBlank() || it.comment.isNotBlank() }.forEach { item ->
+            val text = item.text.trim().replace(Regex("\\s*\n\\s*"), " ")
+            if (item.level == 0) {
+                if (isNotEmpty()) appendLine()
+                appendLine(text)
+            } else {
+                val indent = "    ".repeat(item.level - 1)
+                appendLine(indent + (if (item.isChecked) CHECKED_MARK else UNCHECKED_MARK) + text)
+            }
+            if (item.comment.isNotBlank()) {
+                val indent = "    ".repeat(item.level)
+                item.comment.trim().lines().forEach { appendLine("$indent» ${it.trim()}") }
+            }
+        }
+    }.trimEnd()
 }

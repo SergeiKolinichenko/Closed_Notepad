@@ -4,6 +4,8 @@ import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import info.sergeikolinichenko.closednotepad.models.Note
+import info.sergeikolinichenko.closednotepad.models.NoteItem
 import info.sergeikolinichenko.closednotepad.models.NoteType
 import info.sergeikolinichenko.closednotepad.repositories.NotesRepositoryImpl
 import info.sergeikolinichenko.closednotepad.security.TestVaults
@@ -52,7 +54,7 @@ class MigrationTest {
             ApplicationProvider.getApplicationContext(),
             AppDatabase::class.java,
             TEST_DB
-        ).addMigrations(MIGRATION_1_2).allowMainThreadQueries().build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).allowMainThreadQueries().build()
         val repository = NotesRepositoryImpl(NoteMapper(), db.notesDao(), TestVaults.vault())
 
         val notes = repository.observeNotes().first().sortedBy { it.createdAt }
@@ -68,6 +70,45 @@ class MigrationTest {
         assertEquals("Old", trash[0].title)
         assertEquals(3000L, trash[0].removedAt)
         assertEquals(500L, trash[0].createdAt)
+        db.close()
+    }
+
+    @Test
+    fun migrate2To3_keepsItemsAndStoresPlans() = runTest {
+        helper.createDatabase(TEST_DB, 2).apply {
+            execSQL(
+                "INSERT INTO notes (id, type, title, body, colorIndex, isLocked, isPinned, createdAt, updatedAt, removedAt) " +
+                    "VALUES (1, 'CHECKLIST', 'To do', '', 2, 0, 0, 1000, 1000, NULL)"
+            )
+            execSQL(
+                "INSERT INTO note_items (id, noteId, position, text, isChecked, quantity, section, price) " +
+                    "VALUES ('a', 1, 0, 'Call', 1, '', '', NULL)"
+            )
+            close()
+        }
+
+        helper.runMigrationsAndValidate(TEST_DB, 3, true, MIGRATION_2_3).close()
+
+        val db = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            AppDatabase::class.java,
+            TEST_DB
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).allowMainThreadQueries().build()
+        val repository = NotesRepositoryImpl(NoteMapper(), db.notesDao(), TestVaults.vault())
+
+        val old = repository.observeNotes().first().single()
+        assertEquals(listOf(NoteItem(id = "a", text = "Call", isChecked = true)), old.items)
+
+        val plan = Note(
+            type = NoteType.PLAN, title = "Plan", colorIndex = 0, createdAt = 2000, updatedAt = 2000,
+            items = listOf(
+                NoteItem(id = "s", text = "Section", level = 0),
+                NoteItem(id = "p", text = "Point", level = 1, isChecked = true, comment = "my note"),
+                NoteItem(id = "q", text = "Sub-point", level = 2)
+            )
+        )
+        val id = repository.createNote(plan)
+        assertEquals(plan.items, repository.getNote(id)?.items)
         db.close()
     }
 

@@ -38,3 +38,11 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         db.execSQL("CREATE INDEX IF NOT EXISTS `index_note_items_noteId` ON `note_items` (`noteId`)")
     }
 }
+
+// Version 3 adds plans: the level of an item (section, item, sub-item) and the user's comment on it
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `note_items` ADD COLUMN `level` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `note_items` ADD COLUMN `comment` TEXT NOT NULL DEFAULT ''")
+    }
+}

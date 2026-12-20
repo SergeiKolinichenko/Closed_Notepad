@@ -25,7 +25,7 @@ import java.util.UUID
 import javax.inject.Inject
 
 enum class NoteFilter(val type: NoteType?) {
-    ALL(null), TEXT(NoteType.TEXT), CHECKLIST(NoteType.CHECKLIST), SHOPPING(NoteType.SHOPPING)
+    ALL(null), TEXT(NoteType.TEXT), CHECKLIST(NoteType.CHECKLIST), SHOPPING(NoteType.SHOPPING), PLAN(NoteType.PLAN)
 }
 
 data class HomeState(

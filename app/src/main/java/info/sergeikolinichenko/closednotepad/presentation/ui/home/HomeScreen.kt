@@ -450,6 +450,7 @@ private val NoteFilter.label: Int
         NoteFilter.TEXT -> R.string.filter_text
         NoteFilter.CHECKLIST -> R.string.filter_checklist
         NoteFilter.SHOPPING -> R.string.filter_shopping
+        NoteFilter.PLAN -> R.string.filter_plan
     }
 
 @Composable

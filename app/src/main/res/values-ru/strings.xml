@@ -34,6 +34,14 @@
     <string name="filter_text">Тексты</string>
     <string name="filter_checklist">Списки</string>
     <string name="filter_shopping">Покупки</string>
+    <string name="type_plan">План</string>
+    <string name="filter_plan">Планы</string>
+    <string name="plan_comment_hint">Ваша заметка к пункту</string>
+    <string name="plan_add_comment">Заметка к пункту</string>
+    <string name="plan_show_more">Показать полностью</string>
+    <string name="plan_show_less">Свернуть</string>
+    <string name="plan_fold">Свернуть</string>
+    <string name="plan_unfold">Развернуть</string>
     <string name="group_pinned">Закреплённые</string>
     <string name="group_today">Сегодня</string>
     <string name="group_yesterday">Вчера</string>
@@ -172,7 +180,7 @@
     <string name="trash_auto_delete_hint">Через сколько времени после перемещения в корзину заметка удаляется навсегда.</string>
     <string name="never_delete">Никогда</string>
     <string name="export_import">Экспорт и импорт</string>
-    <string name="export_import_hint">Каждая заметка сохраняется отдельным файлом .md в новую папку внутри выбранной. Импорт принимает файлы .md и .txt и пропускает заметки, которые уже есть.</string>
+    <string name="export_import_hint">Каждая заметка сохраняется отдельным файлом .md в новую папку внутри выбранной. Импорт принимает файлы .md и .txt и пропускает заметки, которые уже есть. Файл Markdown с разделами и пунктами, например учебный план, становится планом: пункты можно отмечать и писать к ним заметки.</string>
     <string name="export_include_locked_hint">Их текст попадёт в файлы без защиты</string>
     <string name="export_notes">Экспорт</string>
     <string name="import_notes">Импорт</string>

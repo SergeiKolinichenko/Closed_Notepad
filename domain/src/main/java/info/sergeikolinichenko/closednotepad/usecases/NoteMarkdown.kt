@@ -65,11 +65,13 @@ object NoteMarkdown {
                         items.forEach { appendLine(itemLine(it)) }
                     }
             }
+            NoteType.PLAN -> appendLine(PlanMarkdown.write(note.body, note.items))
         }
     }
 
     // Reads a file written by toMarkdown, or any plain text or Markdown file.
-    // A file of task lines ("- [ ] milk") becomes a to-do list.
+    // A file of task lines ("- [ ] milk") becomes a to-do list, a file with sections and
+    // points in them (a study plan, a project outline) becomes a plan.
     fun fromMarkdown(
         text: String,
         defaultColorIndex: Int,
@@ -92,13 +94,29 @@ object NoteMarkdown {
         val content = rest.joinToString("\n").trimEnd()
 
         val type = header?.get("type")?.let { value -> NoteType.entries.firstOrNull { it.name.equals(value, true) } }
-            ?: if (looksLikeList(rest)) NoteType.CHECKLIST else NoteType.TEXT
+            ?: when {
+                looksLikeList(rest) -> NoteType.CHECKLIST
+                PlanMarkdown.looksLikePlan(rest) -> NoteType.PLAN
+                else -> NoteType.TEXT
+            }
+        val plan = if (type == NoteType.PLAN) {
+            // Only a file written by the app keeps comments as quotes under the items
+            PlanMarkdown.read(rest, commentsInQuotes = header?.get("type") != null, newItemId = newItemId)
+        } else null
         val createdAt = header?.get("created")?.let { parseTime(it) } ?: now
         return Note(
             type = type,
             title = title,
-            body = if (type == NoteType.TEXT) content else "",
-            items = if (type == NoteType.TEXT) emptyList() else readItems(rest, type, newItemId),
+            body = when (type) {
+                NoteType.TEXT -> content
+                NoteType.PLAN -> plan?.body.orEmpty()
+                else -> ""
+            },
+            items = when (type) {
+                NoteType.TEXT -> emptyList()
+                NoteType.PLAN -> plan?.items.orEmpty()
+                else -> readItems(rest, type, newItemId)
+            },
             colorIndex = header?.get("color")?.toIntOrNull()?.takeIf { it in 0..7 } ?: defaultColorIndex,
             isPinned = header?.get("pinned") == "true",
             isLocked = header?.get("locked") == "true",

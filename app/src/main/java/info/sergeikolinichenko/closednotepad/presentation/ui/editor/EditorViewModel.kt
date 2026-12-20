@@ -13,6 +13,7 @@ import info.sergeikolinichenko.closednotepad.presentation.ui.common.UiMessages
 import info.sergeikolinichenko.closednotepad.repositories.NotesRepository
 import info.sergeikolinichenko.closednotepad.security.NotesVault
 import info.sergeikolinichenko.closednotepad.usecases.NoteConverter
+import info.sergeikolinichenko.closednotepad.usecases.PlanMarkdown
 import info.sergeikolinichenko.closednotepad.usecases.ShoppingInputParser
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
@@ -93,6 +94,8 @@ class EditorViewModel @Inject constructor(
         noteLock.noteOpened(id)
         viewModelScope.launch {
             var loaded = notesRepository.getNote(id)
+            // Checking points of a plan is quick work, it is saved right away without asking
+            if (loaded?.type == NoteType.PLAN) autoSave = true
             _state.value = if (loaded == null || loaded.isInTrash) EditorState.NotFound else EditorState.Ready(loaded)
             original = loaded
             if (loaded?.type == NoteType.SHOPPING) loadSuggestions()
@@ -238,6 +241,12 @@ class EditorViewModel @Inject constructor(
         note.copy(items = rest)
     }
 
+    // Plans
+
+    fun togglePlanItem(id: String) = update { note -> note.copy(items = PlanMarkdown.toggle(note.items, id)) }
+
+    fun setItemComment(id: String, comment: String) = updateItem(id) { it.copy(comment = comment) }
+
     fun removeItem(id: String) = update { note -> note.copy(items = note.items.filter { it.id != id }) }
 
     fun replaceItem(item: NoteItem) = updateItem(item.id) { item }
@@ -283,7 +292,7 @@ class EditorViewModel @Inject constructor(
     fun convertType() = update { note ->
         when (note.type) {
             NoteType.TEXT -> NoteConverter.textToList(note) { UUID.randomUUID().toString() }
-            NoteType.CHECKLIST, NoteType.SHOPPING -> NoteConverter.listToText(note)
+            NoteType.CHECKLIST, NoteType.SHOPPING, NoteType.PLAN -> NoteConverter.listToText(note)
         }
     }
 

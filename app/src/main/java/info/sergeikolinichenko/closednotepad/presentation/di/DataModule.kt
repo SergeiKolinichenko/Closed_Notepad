@@ -11,6 +11,7 @@ import dagger.Module
 import dagger.Provides
 import info.sergeikolinichenko.closednotepad.database.AppDatabase
 import info.sergeikolinichenko.closednotepad.database.MIGRATION_1_2
+import info.sergeikolinichenko.closednotepad.database.MIGRATION_2_3
 import info.sergeikolinichenko.closednotepad.database.NotesDao
 import info.sergeikolinichenko.closednotepad.repositories.NotesRepository
 import info.sergeikolinichenko.closednotepad.repositories.NotesRepositoryImpl
@@ -40,7 +41,7 @@ interface DataModule {
         @ApplicationScope
         fun provideDatabase(application: Application): AppDatabase =
             Room.databaseBuilder(application, AppDatabase::class.java, AppDatabase.DB_NAME)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(object : RoomDatabase.Callback() {
                     // Deleted and overwritten text is zeroed in the file, not left in free pages
                     override fun onOpen(db: SupportSQLiteDatabase) {

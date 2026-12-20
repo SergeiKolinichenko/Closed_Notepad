@@ -1,6 +1,7 @@
 package info.sergeikolinichenko.closednotepad.models
 
-enum class NoteType { TEXT, CHECKLIST, SHOPPING }
+// PLAN is a checklist read from a Markdown file: sections, items and sub-items, each with its own comment
+enum class NoteType { TEXT, CHECKLIST, SHOPPING, PLAN }
 
 data class NoteItem(
     val id: String,
@@ -8,7 +9,11 @@ data class NoteItem(
     val isChecked: Boolean = false,
     val quantity: String = "",
     val section: String = "",
-    val price: Double? = null
+    val price: Double? = null,
+    // Plans only. 0 is a section heading without a check box, 1 an item, 2 and deeper its sub-items
+    val level: Int = 0,
+    // Plans only: the user's own note on this item
+    val comment: String = ""
 )
 
 data class Note(
@@ -32,6 +37,10 @@ data class Note(
 
     val checkedCount: Int
         get() = items.count { it.isChecked }
+
+    // Items with a check box: every item, except the section headings of a plan
+    val tasks: List<NoteItem>
+        get() = if (type == NoteType.PLAN) items.filter { it.level > 0 } else items
 
     val isInTrash: Boolean
         get() = removedAt != null

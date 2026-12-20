@@ -7,7 +7,7 @@ import info.sergeikolinichenko.closednotepad.dbmodels.NoteItemDbModel
 
 @Database(
     entities = [NoteDbModel::class, NoteItemDbModel::class],
-    version = 2,
+    version = 3,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
