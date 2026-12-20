@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ListAlt
 import androidx.compose.material.icons.automirrored.outlined.Notes
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -57,6 +58,7 @@ val NoteType.icon: ImageVector
         NoteType.TEXT -> Icons.AutoMirrored.Outlined.Notes
         NoteType.CHECKLIST -> Icons.AutoMirrored.Outlined.ListAlt
         NoteType.SHOPPING -> Icons.Outlined.ShoppingCart
+        NoteType.PLAN -> Icons.Outlined.Checklist
     }
 
 val NoteType.label: Int
@@ -64,6 +66,7 @@ val NoteType.label: Int
         NoteType.TEXT -> R.string.type_text
         NoteType.CHECKLIST -> R.string.type_checklist
         NoteType.SHOPPING -> R.string.type_shopping
+        NoteType.PLAN -> R.string.type_plan
     }
 
 // Row of the eight note colors

@@ -46,6 +46,7 @@ import info.sergeikolinichenko.closednotepad.presentation.ui.common.LockedConten
 import info.sergeikolinichenko.closednotepad.presentation.ui.home.daysLeftText
 import info.sergeikolinichenko.closednotepad.presentation.ui.theme.noteColorScheme
 import info.sergeikolinichenko.closednotepad.presentation.security.LocalAuthenticator
+import info.sergeikolinichenko.closednotepad.usecases.NoteConverter
 import info.sergeikolinichenko.closednotepad.usecases.NoteText
 import info.sergeikolinichenko.closednotepad.usecases.TrashPolicy
 
@@ -124,6 +125,8 @@ fun TrashNoteScreen(viewModel: TrashViewModel, noteId: Long, onBack: () -> Unit)
             )
             if (note.type == NoteType.TEXT) {
                 Text(note.body, style = MaterialTheme.typography.bodyLarge)
+            } else if (note.type == NoteType.PLAN) {
+                Text(NoteConverter.planToText(note), style = MaterialTheme.typography.bodyLarge)
             } else {
                 note.items.filter { it.text.isNotBlank() }.forEach { item ->
                     Row(verticalAlignment = Alignment.CenterVertically) {

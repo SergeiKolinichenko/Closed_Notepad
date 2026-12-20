@@ -50,6 +50,10 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.FileOpen
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import info.sergeikolinichenko.closednotepad.presentation.transfer.NotesTransfer
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -125,6 +129,11 @@ fun HomeScreen(
 
     BackHandler(enabled = selecting) { viewModel.clearSelection() }
 
+    val openFileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.openFromFile(uri, onOpenNote)
+    }
+    fun openFile() = openFileLauncher.launch(NotesTransfer.IMPORT_MIME_TYPES)
+
     // Changing locked notes needs the same check as opening them
     fun withUnlocked(notes: List<Note>, action: () -> Unit) {
         val locked = notes.filter { it.isLocked && it.id !in unlocked }
@@ -153,7 +162,8 @@ fun HomeScreen(
                     onLayout = viewModel::setLayout,
                     onSort = viewModel::setSortOrder,
                     onTrash = onTrash,
-                    onSettings = onSettings
+                    onSettings = onSettings,
+                    onOpenFile = { openFile() }
                 )
             }
         },
@@ -161,7 +171,8 @@ fun HomeScreen(
             if (!selecting) {
                 QuickBar(
                     onSave = viewModel::saveQuickNote,
-                    onCreate = { type -> viewModel.createNote(type, onNoteCreated) }
+                    onCreate = { type -> viewModel.createNote(type, onNoteCreated) },
+                    onOpenFile = { openFile() }
                 )
             }
         },
@@ -215,7 +226,8 @@ private fun HomeHeader(
     onLayout: (NotesLayout) -> Unit,
     onSort: (SortOrder) -> Unit,
     onTrash: () -> Unit,
-    onSettings: () -> Unit
+    onSettings: () -> Unit,
+    onOpenFile: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
     var sortMenu by remember { mutableStateOf(false) }
@@ -243,6 +255,11 @@ private fun HomeHeader(
                 Icon(Icons.Outlined.Menu, contentDescription = stringResource(R.string.more_options))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.open_file)) },
+                    leadingIcon = { Icon(Icons.Outlined.FileOpen, null) },
+                    onClick = { menu = false; onOpenFile() }
+                )
                 if (layout == NotesLayout.GRID) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.show_as_list)) },
@@ -296,7 +313,7 @@ private fun todayText(): String {
 
 // The main action is always at hand: type a line and save it, or start a list
 @Composable
-private fun QuickBar(onSave: (String) -> Unit, onCreate: (NoteType) -> Unit) {
+private fun QuickBar(onSave: (String) -> Unit, onCreate: (NoteType) -> Unit, onOpenFile: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)
@@ -343,6 +360,9 @@ private fun QuickBar(onSave: (String) -> Unit, onCreate: (NoteType) -> Unit) {
                 }
                 IconButton(onClick = { onCreate(NoteType.SHOPPING) }) {
                     Icon(NoteType.SHOPPING.icon, contentDescription = stringResource(R.string.new_shopping), tint = colors.onSurfaceVariant)
+                }
+                IconButton(onClick = onOpenFile) {
+                    Icon(Icons.Outlined.FileOpen, contentDescription = stringResource(R.string.open_file), tint = colors.onSurfaceVariant)
                 }
             }
         }
@@ -450,6 +470,7 @@ private val NoteFilter.label: Int
         NoteFilter.TEXT -> R.string.filter_text
         NoteFilter.CHECKLIST -> R.string.filter_checklist
         NoteFilter.SHOPPING -> R.string.filter_shopping
+        NoteFilter.PLAN -> R.string.filter_plan
     }
 
 @Composable

@@ -62,7 +62,7 @@ class LockedNotesTest {
     // Every text value stored in the database, to make sure no secret is left in it
     private fun storedTexts(): String {
         val values = mutableListOf<String>()
-        listOf("SELECT title, body FROM notes", "SELECT text, quantity, section FROM note_items").forEach { sql ->
+        listOf("SELECT title, body FROM notes", "SELECT text, quantity, section, comment FROM note_items").forEach { sql ->
             db.openHelper.readableDatabase.query(sql).use { cursor ->
                 while (cursor.moveToNext()) for (i in 0 until cursor.columnCount) values += cursor.getString(i).orEmpty()
             }
@@ -95,6 +95,23 @@ class LockedNotesTest {
 
         // Running again finds nothing to do
         assertEquals(0, encryption.encryptPlainLockedNotes())
+    }
+
+    @Test
+    fun lockedPlanKeepsLevelsAndCommentsEncrypted() = runTest {
+        vault.setUp("password".toCharArray())
+        val plan = Note(
+            type = NoteType.PLAN, title = "Study", isLocked = true, colorIndex = 2, createdAt = 6, updatedAt = 6,
+            items = listOf(
+                NoteItem(id = "s", text = "Section", level = 0),
+                NoteItem(id = "p", text = "Point", level = 1, isChecked = true, comment = "secret remark"),
+                NoteItem(id = "q", text = "Sub-point", level = 2)
+            )
+        )
+        val id = repository.createNote(plan)
+
+        assertFalse(storedTexts().contains("secret remark"))
+        assertEquals(plan.items, repository.getNote(id)!!.items)
     }
 
     @Test

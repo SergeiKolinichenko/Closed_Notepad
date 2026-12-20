@@ -34,6 +34,16 @@
     <string name="filter_text">Текстове</string>
     <string name="filter_checklist">Списъци</string>
     <string name="filter_shopping">Пазаруване</string>
+    <string name="type_plan">План</string>
+    <string name="filter_plan">Планове</string>
+    <string name="open_file">Отвори от файл</string>
+    <string name="open_file_nothing">В този файл няма бележка</string>
+    <string name="plan_comment_hint">Вашата бележка към точката</string>
+    <string name="plan_add_comment">Бележка към точката</string>
+    <string name="plan_show_more">Покажи всичко</string>
+    <string name="plan_show_less">Скрий</string>
+    <string name="plan_fold">Свий</string>
+    <string name="plan_unfold">Разгъни</string>
     <string name="group_pinned">Закачени</string>
     <string name="group_today">Днес</string>
     <string name="group_yesterday">Вчера</string>
@@ -172,7 +182,7 @@
     <string name="trash_auto_delete_hint">Колко време след преместването в кошчето бележката се изтрива завинаги.</string>
     <string name="never_delete">Никога</string>
     <string name="export_import">Износ и внос</string>
-    <string name="export_import_hint">Всяка бележка се записва като отделен файл .md в нова папка в избраната. Вносът приема файлове .md и .txt и пропуска бележките, които вече ги има.</string>
+    <string name="export_import_hint">Всяка бележка се записва като отделен файл .md в нова папка в избраната. Вносът приема файлове .md и .txt и пропуска бележките, които вече ги има. Файл Markdown с раздели и точки, например учебен план, става план: точките могат да се отмятат и към тях да се пишат бележки.</string>
     <string name="export_include_locked_hint">Текстът им ще бъде във файловете без защита</string>
     <string name="export_notes">Износ</string>
     <string name="import_notes">Внос</string>

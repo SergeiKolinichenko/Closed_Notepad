@@ -231,6 +231,7 @@ private fun NoteEditor(viewModel: EditorViewModel, note: Note, onBack: () -> Uni
                     NoteType.TEXT -> TextEditor(note, colors, viewModel::setTitle, viewModel::setBody)
                     NoteType.CHECKLIST -> ChecklistEditor(note, colors, viewModel)
                     NoteType.SHOPPING -> ShoppingEditor(note, colors, viewModel)
+                    NoteType.PLAN -> PlanEditor(note, colors, viewModel)
                 }
             }
         }
@@ -315,6 +316,19 @@ private fun EditorActions(
                     leadingIcon = { Icon(Icons.AutoMirrored.Outlined.ListAlt, null) },
                     onClick = { menu = false; onConvert() }
                 )
+                NoteType.PLAN -> {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.uncheck_all)) },
+                        leadingIcon = { Icon(Icons.Outlined.RemoveDone, null) },
+                        enabled = note.checkedCount > 0,
+                        onClick = { menu = false; onUncheckAll() }
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.convert_to_text)) },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Outlined.Notes, null) },
+                        onClick = { menu = false; onConvert() }
+                    )
+                }
                 NoteType.CHECKLIST, NoteType.SHOPPING -> {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.uncheck_all)) },

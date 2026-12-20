@@ -12,7 +12,7 @@ object NoteText {
         if (note.title.isNotBlank()) return note.title.trim()
         val source = when (note.type) {
             NoteType.TEXT -> note.body
-            NoteType.CHECKLIST, NoteType.SHOPPING ->
+            NoteType.CHECKLIST, NoteType.SHOPPING, NoteType.PLAN ->
                 note.items.firstOrNull { it.text.isNotBlank() }?.text.orEmpty()
         }
         return deriveTitle(source)
@@ -46,6 +46,10 @@ object NoteText {
                     appendLine()
                 }
             }
+            NoteType.PLAN -> {
+                if (title.isNotEmpty()) appendLine()
+                append(NoteConverter.planToText(note))
+            }
         }
     }.trimEnd()
 
@@ -56,7 +60,7 @@ object NoteText {
         if (displayTitle(note).contains(q, ignoreCase = true)) return true
         if (note.isLocked) return false
         return note.body.contains(q, ignoreCase = true) ||
-            note.items.any { it.text.contains(q, ignoreCase = true) }
+            note.items.any { it.text.contains(q, ignoreCase = true) || it.comment.contains(q, ignoreCase = true) }
     }
 
     private fun String.capitalizeFirst(): String =

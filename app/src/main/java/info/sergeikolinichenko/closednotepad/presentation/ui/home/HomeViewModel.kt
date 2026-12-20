@@ -22,10 +22,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
+import android.net.Uri
+import info.sergeikolinichenko.closednotepad.presentation.transfer.NotesTransfer
 import javax.inject.Inject
 
 enum class NoteFilter(val type: NoteType?) {
-    ALL(null), TEXT(NoteType.TEXT), CHECKLIST(NoteType.CHECKLIST), SHOPPING(NoteType.SHOPPING)
+    ALL(null), TEXT(NoteType.TEXT), CHECKLIST(NoteType.CHECKLIST), SHOPPING(NoteType.SHOPPING), PLAN(NoteType.PLAN)
 }
 
 data class HomeState(
@@ -44,6 +46,7 @@ class HomeViewModel @Inject constructor(
     private val notesRepository: NotesRepository,
     private val preferencesRepository: PreferencesRepository,
     private val uiMessages: UiMessages,
+    private val notesTransfer: NotesTransfer,
     vault: NotesVault
 ) : ViewModel() {
 
@@ -86,6 +89,19 @@ class HomeViewModel @Inject constructor(
                 newItemId = { UUID.randomUUID().toString() }
             )
             onCreated(notesRepository.createNote(note))
+        }
+    }
+
+    // A Markdown or text file picked on the home screen opens as a note; a study plan becomes a plan
+    fun openFromFile(uri: Uri, onOpen: (Long) -> Unit) {
+        viewModelScope.launch {
+            val imported = runCatching { notesTransfer.importFiles(listOf(uri)) }.getOrNull()
+            val first = imported?.firstOrNull()
+            when {
+                imported == null -> uiMessages.show(UiMessage(R.string.transfer_failed))
+                first == null -> uiMessages.show(UiMessage(R.string.open_file_nothing))
+                else -> onOpen(first.noteId)
+            }
         }
     }
 

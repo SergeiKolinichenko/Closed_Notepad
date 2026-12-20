@@ -41,6 +41,7 @@ import info.sergeikolinichenko.closednotepad.presentation.ui.common.icon
 import info.sergeikolinichenko.closednotepad.presentation.ui.theme.NoteColorScheme
 import info.sergeikolinichenko.closednotepad.presentation.ui.theme.NoteTitleStyle
 import info.sergeikolinichenko.closednotepad.presentation.ui.theme.noteColorScheme
+import info.sergeikolinichenko.closednotepad.usecases.InlineMarkdown
 import info.sergeikolinichenko.closednotepad.usecases.NoteText
 
 private const val MAX_PREVIEW_ITEMS = 4
@@ -140,9 +141,11 @@ private fun FullContent(note: Note, colors: NoteColorScheme, dateOverride: Strin
 
 @Composable
 private fun ItemsPreview(note: Note, colors: NoteColorScheme) {
-    val items = note.items.filter { it.text.isNotBlank() }
-    val open = items.filter { !it.isChecked }
-    val shown = (open + items.filter { it.isChecked }).take(MAX_PREVIEW_ITEMS)
+    val items = note.tasks.filter { it.text.isNotBlank() }
+    // A plan shows its next open points; the progress line tells how far it is
+    val listed = if (note.type == NoteType.PLAN) items.filter { it.level == 1 } else items
+    val open = listed.filter { !it.isChecked }
+    val shown = (open + if (note.type == NoteType.PLAN) emptyList() else listed.filter { it.isChecked }).take(MAX_PREVIEW_ITEMS)
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         shown.forEach { item ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -154,7 +157,8 @@ private fun ItemsPreview(note: Note, colors: NoteColorScheme) {
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    item.text + if (item.quantity.isNotBlank()) " · ${item.quantity}" else "",
+                    InlineMarkdown.strip(item.text).lineSequence().first() +
+                        if (item.quantity.isNotBlank()) " · ${item.quantity}" else "",
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.contentVariant,
                     textDecoration = if (item.isChecked) TextDecoration.LineThrough else null,
@@ -163,14 +167,14 @@ private fun ItemsPreview(note: Note, colors: NoteColorScheme) {
                 )
             }
         }
-        if (items.size > shown.size) {
+        if (listed.size > shown.size && note.type != NoteType.PLAN) {
             Text(
-                stringResource(R.string.more_items, items.size - shown.size),
+                stringResource(R.string.more_items, listed.size - shown.size),
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.contentVariant
             )
         }
-        if (note.type == NoteType.SHOPPING && items.isNotEmpty()) {
+        if ((note.type == NoteType.SHOPPING || note.type == NoteType.PLAN) && items.isNotEmpty()) {
             Spacer(Modifier.height(2.dp))
             ProgressLine(items.count { it.isChecked } / items.size.toFloat(), colors.accent)
             Text(
@@ -195,7 +199,7 @@ private fun CompactContent(note: Note, colors: NoteColorScheme, dateOverride: St
                 note.type == NoteType.TEXT ->
                     note.body.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
                 else -> {
-                    val items = note.items.filter { it.text.isNotBlank() }
+                    val items = note.tasks.filter { it.text.isNotBlank() }
                     progressText(note.type, items.count { it.isChecked }, items.size)
                 }
             }

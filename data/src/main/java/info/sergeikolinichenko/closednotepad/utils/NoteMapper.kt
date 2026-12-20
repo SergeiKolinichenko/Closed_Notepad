@@ -45,7 +45,9 @@ class NoteMapper @Inject constructor() {
             isChecked = item.isChecked,
             quantity = item.quantity,
             section = item.section,
-            price = item.price
+            price = item.price,
+            level = item.level,
+            comment = item.comment
         )
     }
 
@@ -74,7 +76,9 @@ class NoteMapper @Inject constructor() {
             isChecked = item.isChecked,
             quantity = item.quantity,
             section = item.section,
-            price = item.price
+            price = item.price,
+            level = item.level,
+            comment = item.comment
         )
     }
 }
