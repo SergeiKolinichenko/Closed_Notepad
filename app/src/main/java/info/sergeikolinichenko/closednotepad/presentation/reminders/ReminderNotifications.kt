@@ -20,6 +20,7 @@ import info.sergeikolinichenko.closednotepad.presentation.di.ApplicationScope
 import info.sergeikolinichenko.closednotepad.presentation.shortcuts.NewNoteIntents
 import info.sergeikolinichenko.closednotepad.usecases.InlineMarkdown
 import info.sergeikolinichenko.closednotepad.usecases.NoteText
+import info.sergeikolinichenko.closednotepad.usecases.SoundName
 import javax.inject.Inject
 
 // The notification of a reminder. A locked note shows its title only, never its content,
@@ -59,6 +60,7 @@ class ReminderNotifications @Inject constructor(private val application: Applica
             return application.getString(R.string.sound_none)
         }
         return runCatching { RingtoneManager.getRingtone(application, sound)?.getTitle(application) }.getOrNull()
+            ?.let(SoundName::readable)
             ?: application.getString(R.string.sound_custom)
     }
 
