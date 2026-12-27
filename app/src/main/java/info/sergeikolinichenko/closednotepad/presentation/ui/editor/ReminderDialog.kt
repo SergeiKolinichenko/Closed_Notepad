@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -97,22 +96,23 @@ fun ReminderDialog(
         title = { Text(stringResource(R.string.reminder)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Quick times: the chosen one stays highlighted, and the date and time below follow it
+                val presets = remember {
+                    val nowTime = LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES)
+                    buildList {
+                        add(R.string.in_one_hour to nowTime.plusHours(1))
+                        if (nowTime.hour < EVENING_HOUR) add(R.string.this_evening to nowTime.toLocalDate().atTime(EVENING_HOUR, 0))
+                        add(R.string.tomorrow_morning to nowTime.toLocalDate().plusDays(1).atTime(MORNING_HOUR, 0))
+                    }
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val nowTime = LocalDateTime.now()
-                    AssistChip(
-                        onClick = { setTo(nowTime.plusHours(1).truncatedTo(ChronoUnit.MINUTES)) },
-                        label = { Text(stringResource(R.string.in_one_hour)) }
-                    )
-                    if (nowTime.hour < EVENING_HOUR) {
-                        AssistChip(
-                            onClick = { setTo(nowTime.toLocalDate().atTime(EVENING_HOUR, 0)) },
-                            label = { Text(stringResource(R.string.this_evening)) }
+                    presets.forEach { (label, time) ->
+                        FilterChip(
+                            selected = chosen == time,
+                            onClick = { setTo(time) },
+                            label = { Text(stringResource(label)) }
                         )
                     }
-                    AssistChip(
-                        onClick = { setTo(nowTime.toLocalDate().plusDays(1).atTime(MORNING_HOUR, 0)) },
-                        label = { Text(stringResource(R.string.tomorrow_morning)) }
-                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { pickDate = true }, modifier = Modifier.weight(1.3f)) {
