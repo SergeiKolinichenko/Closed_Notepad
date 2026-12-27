@@ -9,6 +9,12 @@ import android.os.PersistableBundle
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.outlined.NotificationAdd
+import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.core.app.NotificationManagerCompat
+import info.sergeikolinichenko.closednotepad.models.Reminder
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -69,6 +75,7 @@ import info.sergeikolinichenko.closednotepad.R
 import info.sergeikolinichenko.closednotepad.models.Note
 import info.sergeikolinichenko.closednotepad.models.NoteType
 import info.sergeikolinichenko.closednotepad.presentation.navigation.LocalAppComponent
+import info.sergeikolinichenko.closednotepad.presentation.reminders.AutoStart
 import info.sergeikolinichenko.closednotepad.presentation.security.LocalAuthenticator
 import info.sergeikolinichenko.closednotepad.presentation.ui.common.ColorPicker
 import info.sergeikolinichenko.closednotepad.presentation.ui.common.LockedContent
@@ -108,6 +115,8 @@ private fun NoteEditor(viewModel: EditorViewModel, note: Note, onBack: () -> Uni
     val scope = rememberCoroutineScope()
     var showColors by rememberSaveable { mutableStateOf(false) }
     var storeMode by rememberSaveable { mutableStateOf(false) }
+    var showReminder by rememberSaveable { mutableStateOf(false) }
+    val reminder by viewModel.reminder.collectAsStateWithLifecycle()
     val colors = noteColorScheme(note.colorIndex)
     val needsUnlock = note.isLocked && note.id !in unlocked
     // Also while an unlocked note is still being decrypted
@@ -121,6 +130,52 @@ private fun NoteEditor(viewModel: EditorViewModel, note: Note, onBack: () -> Uni
         authenticator.authenticate(
             onSuccess = { noteLock.markUnlocked(listOf(note.id)) },
             onError = ::showMessage
+        )
+    }
+
+    // Notifications are asked for when the first reminder is set, not at the first start
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) showMessage(context.getString(R.string.notifications_off))
+    }
+
+    var explainAutoStart by rememberSaveable { mutableStateOf(false) }
+
+    fun saveReminder(value: Reminder) {
+        viewModel.setReminder(value)
+        explainAutoStart = AutoStart.shouldExplain(context)
+        val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !enabled ->
+                notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            !enabled -> showMessage(context.getString(R.string.notifications_off))
+        }
+    }
+
+    if (explainAutoStart) {
+        fun close() {
+            explainAutoStart = false
+            AutoStart.explained(context)
+        }
+        AlertDialog(
+            onDismissRequest = ::close,
+            title = { Text(stringResource(R.string.autostart_title)) },
+            text = { Text(stringResource(R.string.autostart_text, stringResource(R.string.app_name))) },
+            confirmButton = {
+                TextButton(onClick = { close(); AutoStart.openSettings(context) }) { Text(stringResource(R.string.autostart_open)) }
+            },
+            dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.not_now)) } }
+        )
+    }
+
+    if (showReminder && !hidden) {
+        ReminderDialog(
+            note = note,
+            current = reminder,
+            canRingExactly = viewModel.canRingExactly(),
+            onAllowExact = { viewModel.exactAlarmSettings()?.let { runCatching { context.startActivity(it) } } },
+            onSave = { showReminder = false; saveReminder(it) },
+            onRemove = { showReminder = false; viewModel.removeReminder() },
+            onDismiss = { showReminder = false }
         )
     }
 
@@ -192,6 +247,8 @@ private fun NoteEditor(viewModel: EditorViewModel, note: Note, onBack: () -> Uni
                     if (!hidden) {
                         EditorActions(
                             note = note,
+                            hasReminder = reminder != null,
+                            onReminder = { showReminder = true },
                             onPin = viewModel::togglePinned,
                             onLock = { lock ->
                                 if (!lock) viewModel.setLocked(false)
@@ -251,6 +308,8 @@ private fun NoteEditor(viewModel: EditorViewModel, note: Note, onBack: () -> Uni
 @Composable
 private fun EditorActions(
     note: Note,
+    hasReminder: Boolean,
+    onReminder: () -> Unit,
     onPin: () -> Unit,
     onLock: (Boolean) -> Unit,
     onStoreMode: () -> Unit,
@@ -268,18 +327,14 @@ private fun EditorActions(
             Icon(Icons.Outlined.Storefront, contentDescription = stringResource(R.string.store_mode))
         }
     }
-    // Toggles keep the note color; an unpinned pin is drawn lighter
-    val content = LocalContentColor.current
-    val toggleColors = IconButtonDefaults.iconToggleButtonColors(
-        contentColor = content.copy(alpha = 0.55f),
-        checkedContentColor = content
-    )
-    IconToggleButton(checked = note.isPinned, onCheckedChange = { onPin() }, colors = toggleColors) {
+    IconButton(onClick = onReminder) {
         Icon(
-            Icons.Outlined.PushPin,
-            contentDescription = stringResource(if (note.isPinned) R.string.unpin else R.string.pin)
+            if (hasReminder) Icons.Outlined.NotificationsActive else Icons.Outlined.NotificationAdd,
+            contentDescription = stringResource(R.string.reminder)
         )
     }
+    // The pin moved to the menu to make room for the reminder bell
+    val content = LocalContentColor.current
     IconToggleButton(
         checked = note.isLocked,
         onCheckedChange = onLock,
@@ -295,6 +350,11 @@ private fun EditorActions(
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.more_options))
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(if (note.isPinned) R.string.unpin else R.string.pin)) },
+                leadingIcon = { Icon(Icons.Outlined.PushPin, null) },
+                onClick = { menu = false; onPin() }
+            )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.note_color)) },
                 leadingIcon = { Icon(Icons.Outlined.Palette, null) },

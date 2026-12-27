@@ -502,6 +502,7 @@ private fun NotesContent(
                         note = note,
                         selected = note.id in state.selected,
                         compact = false,
+                        reminder = state.reminders[note.id],
                         onClick = { onClick(note) },
                         onLongClick = { onLongClick(note) },
                         modifier = Modifier.animateItem()
@@ -526,6 +527,7 @@ private fun NotesContent(
                         note = note,
                         selected = note.id in state.selected,
                         compact = true,
+                        reminder = state.reminders[note.id],
                         onClick = { onClick(note) },
                         onLongClick = { onLongClick(note) },
                         modifier = Modifier.animateItem()

@@ -16,7 +16,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Repeat
+import info.sergeikolinichenko.closednotepad.models.Reminder
+import info.sergeikolinichenko.closednotepad.models.ReminderRepeat
+import java.text.DateFormat
+import java.util.Calendar
+import java.util.Date
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -55,7 +62,8 @@ fun NoteCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
-    dateOverride: String? = null
+    dateOverride: String? = null,
+    reminder: Reminder? = null
 ) {
     val colors = noteColorScheme(note.colorIndex)
     Surface(
@@ -67,7 +75,7 @@ fun NoteCard(
             .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
     ) {
-        if (compact) CompactContent(note, colors, dateOverride) else FullContent(note, colors, dateOverride)
+        if (compact) CompactContent(note, colors, dateOverride, reminder) else FullContent(note, colors, dateOverride, reminder)
     }
 }
 
@@ -102,7 +110,7 @@ private fun PinMark(colors: NoteColorScheme) {
 }
 
 @Composable
-private fun FullContent(note: Note, colors: NoteColorScheme, dateOverride: String?) {
+private fun FullContent(note: Note, colors: NoteColorScheme, dateOverride: String?, reminder: Reminder?) {
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // The pin goes down to the date, so the title gets the whole width of a narrow grid card
         CardTitle(note, colors, maxLines = 3, showPin = false)
@@ -136,7 +144,41 @@ private fun FullContent(note: Note, colors: NoteColorScheme, dateOverride: Strin
             )
             if (note.isPinned) PinMark(colors)
         }
+        if (reminder != null) ReminderMark(reminder, colors)
     }
+}
+
+// When the reminder rings next: the time today, the date and time on other days
+@Composable
+private fun ReminderMark(reminder: Reminder, colors: NoteColorScheme) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            Icons.Outlined.NotificationsActive,
+            contentDescription = stringResource(R.string.reminder),
+            tint = colors.contentVariant,
+            modifier = Modifier.size(14.dp)
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            formatReminderTime(reminder.nextRing),
+            style = MaterialTheme.typography.labelSmall,
+            color = colors.contentVariant,
+            maxLines = 1
+        )
+        if (reminder.repeat != ReminderRepeat.NONE) {
+            Spacer(Modifier.width(4.dp))
+            Icon(Icons.Outlined.Repeat, contentDescription = null, tint = colors.contentVariant, modifier = Modifier.size(14.dp))
+        }
+    }
+}
+
+fun formatReminderTime(time: Long, now: Long = System.currentTimeMillis()): String {
+    val day = Calendar.getInstance().apply { timeInMillis = time }
+    val today = Calendar.getInstance().apply { timeInMillis = now }
+    val clock = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(time))
+    val sameDay = day.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
+        day.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+    return if (sameDay) clock else DateFormat.getDateInstance(DateFormat.SHORT).format(Date(time)) + ", " + clock
 }
 
 @Composable
@@ -187,7 +229,7 @@ private fun ItemsPreview(note: Note, colors: NoteColorScheme) {
 }
 
 @Composable
-private fun CompactContent(note: Note, colors: NoteColorScheme, dateOverride: String?) {
+private fun CompactContent(note: Note, colors: NoteColorScheme, dateOverride: String?, reminder: Reminder?) {
     Row(
         Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -212,6 +254,7 @@ private fun CompactContent(note: Note, colors: NoteColorScheme, dateOverride: St
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            if (reminder != null) ReminderMark(reminder, colors)
         }
         Spacer(Modifier.width(12.dp))
         if (note.isLocked) Seal(size = 36.dp)

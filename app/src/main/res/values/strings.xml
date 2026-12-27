@@ -243,4 +243,41 @@
         <item quantity="one">%d locked note encrypted</item>
         <item quantity="other">%d locked notes encrypted</item>
     </plurals>
+
+    <!-- 3.6: reminders and the list widget -->
+    <string name="reminder">Reminder</string>
+    <string name="reminders">Reminders</string>
+    <string name="reminders_channel_description">Notes you asked to be reminded of</string>
+    <string name="snooze_10_min">In 10 min</string>
+    <string name="snooze_1_hour">In 1 hour</string>
+    <string name="reminder_done">Done</string>
+    <string name="in_one_hour">In an hour</string>
+    <string name="this_evening">This evening</string>
+    <string name="tomorrow_morning">Tomorrow morning</string>
+    <string name="repeat_none">Once</string>
+    <string name="repeat_daily">Every day</string>
+    <string name="repeat_weekly">Every week</string>
+    <string name="repeat_monthly">Every month</string>
+    <string name="reset_checks_on_repeat">Uncheck the list on every repeat</string>
+    <string name="reminder_in_past">This time has already passed</string>
+    <string name="reminder_not_exact">May come a few minutes late. Tap to allow exact alarms</string>
+    <string name="remove_reminder">Remove</string>
+    <string name="ok">OK</string>
+    <string name="notifications_off">Notifications are off: the reminder will not show</string>
+    <string name="widget_list_name">List</string>
+    <string name="widget_list_description">A list or note on the home screen, checked right there</string>
+    <string name="widget_choose_note">Choose a note</string>
+    <string name="widget_note_missing">The note was deleted. Tap to choose another</string>
+    <string name="widget_note_locked">Sealed. Open it in the app</string>
+    <string name="widget_no_notes">No notes for a widget yet. Locked notes are not shown on the home screen.</string>
+    <string name="widget_preview_title">Shopping</string>
+    <string name="widget_preview_items">☐ Milk\n☐ Bread\n☑ Apples</string>
+    <string name="reminder_sound">Reminder sound</string>
+    <string name="choose_sound">Choose sound</string>
+    <string name="sound_none">No sound</string>
+    <string name="sound_custom">Custom sound</string>
+    <string name="autostart_title">Allow Autostart</string>
+    <string name="autostart_text">This phone does not start apps after a reboot unless you allow it, and reminders may be missed. Find “%s” in the Autostart list and turn it on.</string>
+    <string name="autostart_open">Open Autostart</string>
+    <string name="not_now">Not now</string>
 </resources>

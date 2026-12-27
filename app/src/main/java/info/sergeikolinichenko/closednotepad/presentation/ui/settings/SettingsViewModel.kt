@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import info.sergeikolinichenko.closednotepad.R
 import info.sergeikolinichenko.closednotepad.models.Settings
 import info.sergeikolinichenko.closednotepad.presentation.di.AppCoroutineScope
+import info.sergeikolinichenko.closednotepad.presentation.reminders.ReminderNotifications
 import info.sergeikolinichenko.closednotepad.presentation.transfer.NotesTransfer
 import info.sergeikolinichenko.closednotepad.presentation.ui.common.UiMessage
 import info.sergeikolinichenko.closednotepad.presentation.ui.common.UiMessages
@@ -14,6 +15,7 @@ import info.sergeikolinichenko.closednotepad.repositories.PreferencesRepository
 import info.sergeikolinichenko.closednotepad.security.NotesVault
 import info.sergeikolinichenko.closednotepad.usecases.TrashPolicy
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +30,7 @@ class SettingsViewModel @Inject constructor(
     private val notesRepository: NotesRepository,
     private val notesTransfer: NotesTransfer,
     private val uiMessages: UiMessages,
+    private val notifications: ReminderNotifications,
     vault: NotesVault,
     @AppCoroutineScope private val appScope: CoroutineScope
 ) : ViewModel() {
@@ -45,6 +48,16 @@ class SettingsViewModel @Inject constructor(
 
     val settings: StateFlow<Settings> = preferencesRepository.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), preferencesRepository.current())
+
+    private val _reminderSound = MutableStateFlow("")
+    val reminderSound: StateFlow<String> = _reminderSound.asStateFlow()
+
+    // The sound is changed on a system screen, so it is read again on every return
+    fun refreshReminderSound() {
+        viewModelScope.launch(Dispatchers.IO) { _reminderSound.value = notifications.soundTitle() }
+    }
+
+    fun reminderSoundSettings() = notifications.soundSettings()
 
     fun setDefaultColor(index: Int) = preferencesRepository.setDefaultColorIndex(index)
 

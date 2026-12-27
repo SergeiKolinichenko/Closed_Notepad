@@ -243,4 +243,41 @@
         <item quantity="one">Шифрована е %d заключена бележка</item>
         <item quantity="other">Шифровани са %d заключени бележки</item>
     </plurals>
+
+    <!-- 3.6: reminders and the list widget -->
+    <string name="reminder">Напомняне</string>
+    <string name="reminders">Напомняния</string>
+    <string name="reminders_channel_description">Бележки, за които поискахте напомняне</string>
+    <string name="snooze_10_min">След 10 мин</string>
+    <string name="snooze_1_hour">След час</string>
+    <string name="reminder_done">Готово</string>
+    <string name="in_one_hour">След час</string>
+    <string name="this_evening">Довечера</string>
+    <string name="tomorrow_morning">Утре сутрин</string>
+    <string name="repeat_none">Веднъж</string>
+    <string name="repeat_daily">Всеки ден</string>
+    <string name="repeat_weekly">Всяка седмица</string>
+    <string name="repeat_monthly">Всеки месец</string>
+    <string name="reset_checks_on_repeat">Махай отметките при всяко повторение</string>
+    <string name="reminder_in_past">Този час вече мина</string>
+    <string name="reminder_not_exact">Може да дойде няколко минути по-късно. Докоснете, за да разрешите точен час</string>
+    <string name="remove_reminder">Премахни</string>
+    <string name="ok">ОК</string>
+    <string name="notifications_off">Известията са изключени: напомнянето няма да се покаже</string>
+    <string name="widget_list_name">Списък</string>
+    <string name="widget_list_description">Списък или бележка на началния екран, с отметки направо там</string>
+    <string name="widget_choose_note">Изберете бележка</string>
+    <string name="widget_note_missing">Бележката е изтрита. Докоснете, за да изберете друга</string>
+    <string name="widget_note_locked">Запечатана. Отворете я в приложението</string>
+    <string name="widget_no_notes">Още няма бележки за уиджет. Заключените бележки не се показват на началния екран.</string>
+    <string name="widget_preview_title">Покупки</string>
+    <string name="widget_preview_items">☐ Мляко\n☐ Хляб\n☑ Ябълки</string>
+    <string name="reminder_sound">Звук на напомнянията</string>
+    <string name="choose_sound">Избор на звук</string>
+    <string name="sound_none">Без звук</string>
+    <string name="sound_custom">Собствен звук</string>
+    <string name="autostart_title">Включете автостарта</string>
+    <string name="autostart_text">Този телефон не стартира приложенията след рестарт без разрешение и напомнянията може да не дойдат. Намерете в списъка за автостарт „%s“ и го включете.</string>
+    <string name="autostart_open">Отвори автостарт</string>
+    <string name="not_now">Не сега</string>
 </resources>

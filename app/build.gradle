@@ -30,8 +30,8 @@ android {
         applicationId "info.sergeikolinichenko.closednotepad"
         minSdk 24
         targetSdk 36
-        versionCode 18
-        versionName "3.5.0"
+        versionCode 19
+        versionName "3.6.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -93,6 +93,9 @@ dependencies {
     ksp ("com.google.dagger:dagger-compiler:2.57")
 
     implementation ("androidx.work:work-runtime-ktx:2.10.3")
+
+    // The list widget on the home screen
+    implementation ("androidx.glance:glance-appwidget:1.2.0")
 
     testImplementation ("junit:junit:4.13.2")
     testImplementation ("org.robolectric:robolectric:4.15.1")

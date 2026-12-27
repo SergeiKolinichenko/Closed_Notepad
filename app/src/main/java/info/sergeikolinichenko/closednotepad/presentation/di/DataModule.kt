@@ -12,11 +12,15 @@ import dagger.Provides
 import info.sergeikolinichenko.closednotepad.database.AppDatabase
 import info.sergeikolinichenko.closednotepad.database.MIGRATION_1_2
 import info.sergeikolinichenko.closednotepad.database.MIGRATION_2_3
+import info.sergeikolinichenko.closednotepad.database.MIGRATION_3_4
 import info.sergeikolinichenko.closednotepad.database.NotesDao
+import info.sergeikolinichenko.closednotepad.database.RemindersDao
 import info.sergeikolinichenko.closednotepad.repositories.NotesRepository
 import info.sergeikolinichenko.closednotepad.repositories.NotesRepositoryImpl
 import info.sergeikolinichenko.closednotepad.repositories.PreferencesRepository
 import info.sergeikolinichenko.closednotepad.repositories.PreferencesRepositoryImpl
+import info.sergeikolinichenko.closednotepad.repositories.RemindersRepository
+import info.sergeikolinichenko.closednotepad.repositories.RemindersRepositoryImpl
 import info.sergeikolinichenko.closednotepad.security.KeystoreDeviceKey
 import info.sergeikolinichenko.closednotepad.security.LockedNotesEncryption
 import info.sergeikolinichenko.closednotepad.security.NotesVault
@@ -35,13 +39,17 @@ interface DataModule {
     @ApplicationScope
     fun bindPreferencesRepository(impl: PreferencesRepositoryImpl): PreferencesRepository
 
+    @Binds
+    @ApplicationScope
+    fun bindRemindersRepository(impl: RemindersRepositoryImpl): RemindersRepository
+
     companion object {
 
         @Provides
         @ApplicationScope
         fun provideDatabase(application: Application): AppDatabase =
             Room.databaseBuilder(application, AppDatabase::class.java, AppDatabase.DB_NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .addCallback(object : RoomDatabase.Callback() {
                     // Deleted and overwritten text is zeroed in the file, not left in free pages
                     override fun onOpen(db: SupportSQLiteDatabase) {
@@ -52,6 +60,9 @@ interface DataModule {
 
         @Provides
         fun provideNotesDao(database: AppDatabase): NotesDao = database.notesDao()
+
+        @Provides
+        fun provideRemindersDao(database: AppDatabase): RemindersDao = database.remindersDao()
 
         // One vault for the whole app: it holds the opened key while the app is in front
         @Provides

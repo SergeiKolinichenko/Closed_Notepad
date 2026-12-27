@@ -11,9 +11,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.input.ImeAction
 import android.os.Looper
+import android.provider.Settings
 import kotlinx.coroutines.runBlocking
 import org.robolectric.Shadows.shadowOf
 import java.time.Duration
@@ -24,6 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowBuild
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -133,5 +136,40 @@ class AppFlowTest {
         compose.onNodeWithText("Undo").performClick()
         waitForText("Shopping ideas")
         compose.onAllNodesWithText("Shopping ideas").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun reminderSound_isChosenOnTheChannelScreenOfTheSystem() {
+        waitForText("Write down your first note")
+        shadowOf(compose.activity.application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        compose.onNodeWithContentDescription("More options").performClick()
+        compose.onNodeWithText("Settings").performClick()
+        waitForText("Reminder sound")
+
+        compose.onNodeWithText("Choose sound").performScrollTo().performClick()
+        val intent = shadowOf(compose.activity).nextStartedActivity
+        assertEquals(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS, intent.action)
+        assertEquals("reminders", intent.getStringExtra(Settings.EXTRA_CHANNEL_ID))
+    }
+
+    @Test
+    fun firstReminderOnXiaomi_explainsAutostartOnce() {
+        ShadowBuild.setManufacturer("Xiaomi")
+        shadowOf(compose.activity.application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        waitForText("Write down your first note")
+        compose.onNodeWithContentDescription("Create note").performClick()
+        waitForText("Title")
+
+        compose.onNodeWithContentDescription("Reminder").performClick()
+        compose.onNodeWithText("Tomorrow morning").performClick()
+        compose.onNodeWithText("Save").performClick()
+        waitForText("Allow Autostart")
+        compose.onNodeWithText("Open Autostart").performClick()
+        assertEquals("com.miui.securitycenter", shadowOf(compose.activity).nextStartedActivity.component?.packageName)
+
+        compose.onNodeWithContentDescription("Reminder").performClick()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Allow Autostart").assertDoesNotExist()
     }
 }

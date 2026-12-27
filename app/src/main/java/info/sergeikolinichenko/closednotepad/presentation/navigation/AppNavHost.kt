@@ -34,6 +34,9 @@ import info.sergeikolinichenko.closednotepad.presentation.ui.trash.TrashViewMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
+// A note to open from outside the home screen; a new one saves itself as it is written
+data class OpenNoteRequest(val id: Long, val isNew: Boolean)
+
 val LocalAppComponent = staticCompositionLocalOf<ApplicationComponent> {
     error("ApplicationComponent is not provided")
 }
@@ -55,7 +58,7 @@ private object Routes {
 @Composable
 fun AppNavHost(
     component: ApplicationComponent,
-    openNoteRequests: Flow<Long>,
+    openNoteRequests: Flow<OpenNoteRequest>,
     navController: NavHostController = rememberNavController()
 ) {
     val factory = component.viewModelFactory()
@@ -63,9 +66,15 @@ fun AppNavHost(
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
-    // Notes shared from other apps or created from a shortcut open right away
+    // Notes shared from other apps, created from a shortcut or opened from a reminder open right away
     LaunchedEffect(openNoteRequests) {
-        openNoteRequests.collect { id -> navController.navigate(Routes.note(id, isNew = true)) { launchSingleTop = true } }
+        openNoteRequests.collect { request ->
+            // The note that is already open stays as it is; another one opens over it
+            val current = navController.currentBackStackEntry
+            val alreadyOpen = current?.destination?.route == Routes.NOTE &&
+                current.arguments?.getLong(Routes.ARG_ID) == request.id
+            if (!alreadyOpen) navController.navigate(Routes.note(request.id, request.isNew))
+        }
     }
 
     LaunchedEffect(Unit) {
