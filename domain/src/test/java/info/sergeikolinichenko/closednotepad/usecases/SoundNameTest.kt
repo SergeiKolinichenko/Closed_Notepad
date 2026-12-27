@@ -11,6 +11,10 @@ class SoundNameTest {
             "По умолчанию (Diamond & Pearl)",
             SoundName.readable("По умолчанию (Diamond_&_Pearl-1b2c3d4e-aaaa-bbbb-cccc-ad09e5ed1ed2.mp3)")
         )
+        assertEquals(
+            "По умолчанию (Diamond)",
+            SoundName.readable("По умолчанию (Diamond_&_1b2c3d4e-aaaa-bbbb-cccc-ad09e5ed1ed2.mp3)")
+        )
         assertEquals("My bell", SoundName.readable("My_bell.ogg"))
     }
 

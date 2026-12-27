@@ -276,4 +276,8 @@
     <string name="choose_sound">Избор на звук</string>
     <string name="sound_none">Без звук</string>
     <string name="sound_custom">Собствен звук</string>
+    <string name="autostart_title">Включете автостарта</string>
+    <string name="autostart_text">Този телефон не стартира приложенията след рестарт без разрешение и напомнянията може да не дойдат. Включете автостарта за бележника.</string>
+    <string name="autostart_open">Отвори автостарт</string>
+    <string name="not_now">Не сега</string>
 </resources>

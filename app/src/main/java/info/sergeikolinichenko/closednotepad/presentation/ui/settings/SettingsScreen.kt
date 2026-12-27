@@ -58,6 +58,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import info.sergeikolinichenko.closednotepad.R
 import info.sergeikolinichenko.closednotepad.models.Settings
+import info.sergeikolinichenko.closednotepad.presentation.reminders.AutoStart
 import info.sergeikolinichenko.closednotepad.presentation.security.LocalAuthenticator
 import info.sergeikolinichenko.closednotepad.presentation.security.VaultWarnings
 import info.sergeikolinichenko.closednotepad.presentation.transfer.NotesTransfer
@@ -172,6 +173,16 @@ private fun ReminderSoundSection(viewModel: SettingsViewModel) {
         Icon(Icons.Outlined.MusicNote, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(stringResource(R.string.choose_sound))
+    }
+    if (AutoStart.isRestricted()) {
+        Spacer(Modifier.height(16.dp))
+        Text(
+            stringResource(R.string.autostart_text),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(12.dp))
+        OutlinedButton(onClick = { AutoStart.openSettings(context) }) { Text(stringResource(R.string.autostart_open)) }
     }
 }
 

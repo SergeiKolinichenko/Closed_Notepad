@@ -75,6 +75,7 @@ import info.sergeikolinichenko.closednotepad.R
 import info.sergeikolinichenko.closednotepad.models.Note
 import info.sergeikolinichenko.closednotepad.models.NoteType
 import info.sergeikolinichenko.closednotepad.presentation.navigation.LocalAppComponent
+import info.sergeikolinichenko.closednotepad.presentation.reminders.AutoStart
 import info.sergeikolinichenko.closednotepad.presentation.security.LocalAuthenticator
 import info.sergeikolinichenko.closednotepad.presentation.ui.common.ColorPicker
 import info.sergeikolinichenko.closednotepad.presentation.ui.common.LockedContent
@@ -137,14 +138,33 @@ private fun NoteEditor(viewModel: EditorViewModel, note: Note, onBack: () -> Uni
         if (!granted) showMessage(context.getString(R.string.notifications_off))
     }
 
+    var explainAutoStart by rememberSaveable { mutableStateOf(false) }
+
     fun saveReminder(value: Reminder) {
         viewModel.setReminder(value)
+        explainAutoStart = AutoStart.shouldExplain(context)
         val enabled = NotificationManagerCompat.from(context).areNotificationsEnabled()
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !enabled ->
                 notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
             !enabled -> showMessage(context.getString(R.string.notifications_off))
         }
+    }
+
+    if (explainAutoStart) {
+        fun close() {
+            explainAutoStart = false
+            AutoStart.explained(context)
+        }
+        AlertDialog(
+            onDismissRequest = ::close,
+            title = { Text(stringResource(R.string.autostart_title)) },
+            text = { Text(stringResource(R.string.autostart_text)) },
+            confirmButton = {
+                TextButton(onClick = { close(); AutoStart.openSettings(context) }) { Text(stringResource(R.string.autostart_open)) }
+            },
+            dismissButton = { TextButton(onClick = ::close) { Text(stringResource(R.string.not_now)) } }
+        )
     }
 
     if (showReminder && !hidden) {
