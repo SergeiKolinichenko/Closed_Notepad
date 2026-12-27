@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import info.sergeikolinichenko.closednotepad.R
 import info.sergeikolinichenko.closednotepad.models.Note
 import info.sergeikolinichenko.closednotepad.models.NoteType
+import info.sergeikolinichenko.closednotepad.models.Reminder
+import info.sergeikolinichenko.closednotepad.repositories.RemindersRepository
 import info.sergeikolinichenko.closednotepad.models.NotesLayout
 import info.sergeikolinichenko.closednotepad.models.Settings
 import info.sergeikolinichenko.closednotepad.models.SortOrder
@@ -36,6 +38,7 @@ data class HomeState(
     val filter: NoteFilter = NoteFilter.ALL,
     val settings: Settings = Settings(),
     val selected: Set<Long> = emptySet(),
+    val reminders: Map<Long, Reminder> = emptyMap(),
     val loaded: Boolean = false
 ) {
     val selectedNotes: List<Note>
@@ -47,6 +50,7 @@ class HomeViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val uiMessages: UiMessages,
     private val notesTransfer: NotesTransfer,
+    remindersRepository: RemindersRepository,
     vault: NotesVault
 ) : ViewModel() {
 
@@ -66,8 +70,9 @@ class HomeViewModel @Inject constructor(
         notesRepository.observeNotes(),
         preferencesRepository.settings,
         filter,
-        selected
-    ) { notes, settings, filter, selected ->
+        selected,
+        remindersRepository.observeReminders()
+    ) { notes, settings, filter, selected, reminders ->
         val visible = notes.filter { filter.type == null || it.type == filter.type }
         val ids = notes.mapTo(HashSet()) { it.id }
         HomeState(
@@ -76,6 +81,7 @@ class HomeViewModel @Inject constructor(
             filter = filter,
             settings = settings,
             selected = selected.filterTo(HashSet()) { it in ids },
+            reminders = reminders,
             loaded = true
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())

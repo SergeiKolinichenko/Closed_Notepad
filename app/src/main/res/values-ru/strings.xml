@@ -263,4 +263,33 @@
         <item quantity="many">Зашифровано %d закрытых заметок</item>
         <item quantity="other">Зашифровано %d закрытой заметки</item>
     </plurals>
+
+    <!-- 3.6: reminders and the list widget -->
+    <string name="reminder">Напоминание</string>
+    <string name="reminders">Напоминания</string>
+    <string name="reminders_channel_description">Заметки, о которых вы просили напомнить</string>
+    <string name="snooze_10_min">Через 10 мин</string>
+    <string name="snooze_1_hour">Через час</string>
+    <string name="reminder_done">Готово</string>
+    <string name="in_one_hour">Через час</string>
+    <string name="this_evening">Сегодня вечером</string>
+    <string name="tomorrow_morning">Завтра утром</string>
+    <string name="repeat_none">Один раз</string>
+    <string name="repeat_daily">Каждый день</string>
+    <string name="repeat_weekly">Каждую неделю</string>
+    <string name="repeat_monthly">Каждый месяц</string>
+    <string name="reset_checks_on_repeat">Снимать отметки при каждом повторе</string>
+    <string name="reminder_in_past">Это время уже прошло</string>
+    <string name="reminder_not_exact">Может прийти на несколько минут позже. Нажмите, чтобы разрешить точное время</string>
+    <string name="remove_reminder">Удалить</string>
+    <string name="ok">ОК</string>
+    <string name="notifications_off">Уведомления выключены: напоминание не появится</string>
+    <string name="widget_list_name">Список</string>
+    <string name="widget_list_description">Список или заметка на главном экране, отметки прямо там</string>
+    <string name="widget_choose_note">Выберите заметку</string>
+    <string name="widget_note_missing">Заметка удалена. Нажмите, чтобы выбрать другую</string>
+    <string name="widget_note_locked">Под печатью. Откройте в приложении</string>
+    <string name="widget_no_notes">Пока нет заметок для виджета. Закрытые заметки на главном экране не показываются.</string>
+    <string name="widget_preview_title">Покупки</string>
+    <string name="widget_preview_items">☐ Молоко\n☐ Хлеб\n☑ Яблоки</string>
 </resources>

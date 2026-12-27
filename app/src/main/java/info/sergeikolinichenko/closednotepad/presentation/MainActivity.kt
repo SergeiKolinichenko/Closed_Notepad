@@ -11,6 +11,7 @@ import info.sergeikolinichenko.closednotepad.models.Note
 import info.sergeikolinichenko.closednotepad.models.NoteType
 import info.sergeikolinichenko.closednotepad.presentation.navigation.AppNavHost
 import info.sergeikolinichenko.closednotepad.presentation.navigation.LocalAppComponent
+import info.sergeikolinichenko.closednotepad.presentation.navigation.OpenNoteRequest
 import info.sergeikolinichenko.closednotepad.presentation.security.Authenticator
 import info.sergeikolinichenko.closednotepad.presentation.shortcuts.NewNoteIntents
 import info.sergeikolinichenko.closednotepad.presentation.security.LocalAuthenticator
@@ -25,7 +26,7 @@ import java.util.UUID
 class MainActivity : FragmentActivity() {
 
     private val component by lazy { (application as NotesApp).component }
-    private val openNoteRequests = Channel<Long>(Channel.BUFFERED)
+    private val openNoteRequests = Channel<OpenNoteRequest>(Channel.BUFFERED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -53,7 +54,18 @@ class MainActivity : FragmentActivity() {
 
     private fun handleIntent(intent: Intent?) {
         val newNoteType = NewNoteIntents.typeOf(intent)
-        if (newNoteType != null) createNote(newNoteType) else handleSharedText(intent)
+        val noteId = NewNoteIntents.noteIdOf(intent)
+        when {
+            newNoteType != null -> createNote(newNoteType)
+            noteId != null -> openNote(noteId)
+            else -> handleSharedText(intent)
+        }
+    }
+
+    // A note opened from its reminder or from the list widget
+    private fun openNote(id: Long) {
+        setIntent(Intent(this, MainActivity::class.java))
+        lifecycleScope.launch { openNoteRequests.send(OpenNoteRequest(id, isNew = false)) }
     }
 
     // "New note" from the widget, the quick settings tile or a launcher shortcut
@@ -66,7 +78,7 @@ class MainActivity : FragmentActivity() {
                 now = System.currentTimeMillis(),
                 newItemId = { UUID.randomUUID().toString() }
             )
-            openNoteRequests.send(component.notesRepository().createNote(note))
+            openNoteRequests.send(OpenNoteRequest(component.notesRepository().createNote(note), isNew = true))
         }
     }
 
@@ -90,7 +102,7 @@ class MainActivity : FragmentActivity() {
                     updatedAt = now
                 )
             )
-            openNoteRequests.send(id)
+            openNoteRequests.send(OpenNoteRequest(id, isNew = true))
         }
     }
 }

@@ -18,12 +18,17 @@ import info.sergeikolinichenko.closednotepad.security.NotesVault
 import info.sergeikolinichenko.closednotepad.workers.RemovedNoteListWorker
 import info.sergeikolinichenko.closednotepad.workers.RemovedNoteListWorkerFactory
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import info.sergeikolinichenko.closednotepad.presentation.widget.NoteListWidget
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Created by Sergei Kolinichenko on 25.11.2022 at 19:04 (GMT+3) **/
 
+@OptIn(FlowPreview::class)
 class NotesApp : Application(), Configuration.Provider {
 
     @Inject
@@ -58,6 +63,18 @@ class NotesApp : Application(), Configuration.Provider {
         ProcessLifecycleOwner.get().lifecycle.addObserver(noteLock)
         RemovedNoteListWorker.schedule(WorkManager.getInstance(this))
         appScope.launch {
+            // Alarms do not survive a force stop; setting them again is cheap and harmless
+            runCatching { component.reminderRinger().rescheduleAll() }
+                .onFailure { Log.e(TAG, "Reminders were not set again", it) }
+        }
+        appScope.launch {
+            // List widgets follow changes made in the app
+            notesRepository.observeNotes().drop(1).debounce(WIDGET_REFRESH_DELAY_MILLIS).collect {
+                runCatching { NoteListWidget.refresh(this@NotesApp) }
+                    .onFailure { Log.e(TAG, "List widgets were not refreshed", it) }
+            }
+        }
+        appScope.launch {
             // Empty notes can be left behind if the app was killed right after creating one
             notesRepository.deleteBlankNotes(noteLock.openNoteIds())
         }
@@ -77,6 +94,7 @@ class NotesApp : Application(), Configuration.Provider {
 
     companion object {
         private const val TAG = "NotesApp"
+        private const val WIDGET_REFRESH_DELAY_MILLIS = 1_000L
     }
 
     override val workManagerConfiguration: Configuration

@@ -7,7 +7,10 @@ import androidx.test.platform.app.InstrumentationRegistry
 import info.sergeikolinichenko.closednotepad.models.Note
 import info.sergeikolinichenko.closednotepad.models.NoteItem
 import info.sergeikolinichenko.closednotepad.models.NoteType
+import info.sergeikolinichenko.closednotepad.models.Reminder
+import info.sergeikolinichenko.closednotepad.models.ReminderRepeat
 import info.sergeikolinichenko.closednotepad.repositories.NotesRepositoryImpl
+import info.sergeikolinichenko.closednotepad.repositories.RemindersRepositoryImpl
 import info.sergeikolinichenko.closednotepad.security.TestVaults
 import info.sergeikolinichenko.closednotepad.utils.NoteMapper
 import kotlinx.coroutines.flow.first
@@ -54,7 +57,7 @@ class MigrationTest {
             ApplicationProvider.getApplicationContext(),
             AppDatabase::class.java,
             TEST_DB
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).allowMainThreadQueries().build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).allowMainThreadQueries().build()
         val repository = NotesRepositoryImpl(NoteMapper(), db.notesDao(), TestVaults.vault())
 
         val notes = repository.observeNotes().first().sortedBy { it.createdAt }
@@ -93,7 +96,7 @@ class MigrationTest {
             ApplicationProvider.getApplicationContext(),
             AppDatabase::class.java,
             TEST_DB
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).allowMainThreadQueries().build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).allowMainThreadQueries().build()
         val repository = NotesRepositoryImpl(NoteMapper(), db.notesDao(), TestVaults.vault())
 
         val old = repository.observeNotes().first().single()
@@ -109,6 +112,36 @@ class MigrationTest {
         )
         val id = repository.createNote(plan)
         assertEquals(plan.items, repository.getNote(id)?.items)
+        db.close()
+    }
+
+    @Test
+    fun migrate3To4_keepsNotesAndAddsReminders() = runTest {
+        helper.createDatabase(TEST_DB, 3).apply {
+            execSQL(
+                "INSERT INTO notes (id, type, title, body, colorIndex, isLocked, isPinned, createdAt, updatedAt, removedAt) " +
+                    "VALUES (1, 'SHOPPING', 'Weekly', '', 2, 0, 0, 1000, 1000, NULL)"
+            )
+            close()
+        }
+
+        helper.runMigrationsAndValidate(TEST_DB, 4, true, MIGRATION_3_4).close()
+
+        val db = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            AppDatabase::class.java,
+            TEST_DB
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).allowMainThreadQueries().build()
+        val reminders = RemindersRepositoryImpl(db.remindersDao())
+        val reminder = Reminder(noteId = 1, time = 5000, repeat = ReminderRepeat.WEEKLY, resetChecks = true)
+        reminders.saveReminder(reminder)
+        assertEquals(reminder, reminders.getReminder(1))
+        // No reminder for a note that does not exist
+        reminders.saveReminder(Reminder(noteId = 99, time = 5000))
+        assertNull(reminders.getReminder(99))
+        // Deleting the note deletes its reminder
+        db.notesDao().delete(listOf(1L))
+        assertNull(reminders.getReminder(1))
         db.close()
     }
 

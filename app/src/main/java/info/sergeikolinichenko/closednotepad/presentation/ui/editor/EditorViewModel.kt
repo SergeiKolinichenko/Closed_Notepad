@@ -6,6 +6,10 @@ import info.sergeikolinichenko.closednotepad.R
 import info.sergeikolinichenko.closednotepad.models.Note
 import info.sergeikolinichenko.closednotepad.models.NoteItem
 import info.sergeikolinichenko.closednotepad.models.NoteType
+import info.sergeikolinichenko.closednotepad.models.Reminder
+import info.sergeikolinichenko.closednotepad.presentation.reminders.ReminderRinger
+import info.sergeikolinichenko.closednotepad.repositories.RemindersRepository
+import info.sergeikolinichenko.closednotepad.usecases.ListChecks
 import info.sergeikolinichenko.closednotepad.presentation.di.AppCoroutineScope
 import info.sergeikolinichenko.closednotepad.presentation.security.NoteLock
 import info.sergeikolinichenko.closednotepad.presentation.ui.common.UiMessage
@@ -47,6 +51,8 @@ class EditorViewModel @Inject constructor(
     private val noteLock: NoteLock,
     private val vault: NotesVault,
     private val uiMessages: UiMessages,
+    private val reminders: RemindersRepository,
+    private val reminderRinger: ReminderRinger,
     @AppCoroutineScope private val appScope: CoroutineScope
 ) : ViewModel() {
 
@@ -66,6 +72,10 @@ class EditorViewModel @Inject constructor(
     // Id of an item that was just added, so the screen can move the cursor to it
     private val _focusItemId = MutableStateFlow<String?>(null)
     val focusItemId: StateFlow<String?> = _focusItemId.asStateFlow()
+
+    // The reminder of this note, kept apart from the note: it is saved at once, without asking
+    private val _reminder = MutableStateFlow<Reminder?>(null)
+    val reminder: StateFlow<Reminder?> = _reminder.asStateFlow()
 
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var noteId: Long? = null
@@ -92,6 +102,7 @@ class EditorViewModel @Inject constructor(
         noteId = id
         autoSave = isNew
         noteLock.noteOpened(id)
+        viewModelScope.launch { reminders.observeReminder(id).collect { _reminder.value = it } }
         viewModelScope.launch {
             var loaded = notesRepository.getNote(id)
             // Checking points of a plan is quick work, it is saved right away without asking
@@ -221,10 +232,7 @@ class EditorViewModel @Inject constructor(
     }
 
     // New items go after the open ones, above the checked ones
-    private fun firstCheckedIndex(items: List<NoteItem>): Int {
-        val lastOpen = items.indexOfLast { !it.isChecked }
-        return lastOpen + 1
-    }
+    private fun firstCheckedIndex(items: List<NoteItem>): Int = ListChecks.firstCheckedIndex(items)
 
     fun focusHandled() {
         _focusItemId.value = null
@@ -232,14 +240,7 @@ class EditorViewModel @Inject constructor(
 
     fun setItemText(id: String, text: String) = updateItem(id) { it.copy(text = text) }
 
-    fun toggleItem(id: String) = update { note ->
-        val item = note.items.firstOrNull { it.id == id } ?: return@update note
-        val toggled = item.copy(isChecked = !item.isChecked)
-        val rest = note.items.filter { it.id != id }.toMutableList()
-        // An item that is unchecked again goes back to the end of the open items
-        if (toggled.isChecked) rest.add(toggled) else rest.add(firstCheckedIndex(rest), toggled)
-        note.copy(items = rest)
-    }
+    fun toggleItem(id: String) = update { note -> note.copy(items = ListChecks.toggle(note.type, note.items, id)) }
 
     // Plans
 
@@ -283,7 +284,7 @@ class EditorViewModel @Inject constructor(
         _suggestions.value = _suggestions.value.filterNot { it.equals(parsed.name, ignoreCase = true) }
     }
 
-    fun uncheckAll() = update { note -> note.copy(items = note.items.map { it.copy(isChecked = false) }) }
+    fun uncheckAll() = update { note -> note.copy(items = ListChecks.uncheckAll(note.items)) }
 
     fun removeChecked() = update { note -> note.copy(items = note.items.filter { !it.isChecked }) }
 
@@ -295,6 +296,22 @@ class EditorViewModel @Inject constructor(
             NoteType.CHECKLIST, NoteType.SHOPPING, NoteType.PLAN -> NoteConverter.listToText(note)
         }
     }
+
+    // Reminders
+
+    fun setReminder(reminder: Reminder) {
+        val id = noteId ?: return
+        appScope.launch { reminderRinger.set(reminder.copy(noteId = id)) }
+    }
+
+    fun removeReminder() {
+        val id = noteId ?: return
+        appScope.launch { reminderRinger.remove(id) }
+    }
+
+    fun canRingExactly(): Boolean = reminderRinger.canRingExactly()
+
+    fun exactAlarmSettings() = reminderRinger.exactAlarmSettings()
 
     fun moveToTrash(onDone: () -> Unit) {
         val id = noteId ?: return

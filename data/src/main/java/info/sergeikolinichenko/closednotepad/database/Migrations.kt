@@ -46,3 +46,14 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("ALTER TABLE `note_items` ADD COLUMN `comment` TEXT NOT NULL DEFAULT ''")
     }
 }
+
+// Version 4 adds reminders, one per note
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `reminders` (`noteId` INTEGER NOT NULL, `time` INTEGER NOT NULL, " +
+                "`repeat` TEXT NOT NULL, `resetChecks` INTEGER NOT NULL, `snoozedUntil` INTEGER, PRIMARY KEY(`noteId`), " +
+                "FOREIGN KEY(`noteId`) REFERENCES `notes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+    }
+}
