@@ -159,7 +159,7 @@ private fun NoteEditor(viewModel: EditorViewModel, note: Note, onBack: () -> Uni
         AlertDialog(
             onDismissRequest = ::close,
             title = { Text(stringResource(R.string.autostart_title)) },
-            text = { Text(stringResource(R.string.autostart_text)) },
+            text = { Text(stringResource(R.string.autostart_text, stringResource(R.string.app_name))) },
             confirmButton = {
                 TextButton(onClick = { close(); AutoStart.openSettings(context) }) { Text(stringResource(R.string.autostart_open)) }
             },

@@ -297,7 +297,7 @@
     <string name="sound_none">Без звука</string>
     <string name="sound_custom">Свой звук</string>
     <string name="autostart_title">Включите автозапуск</string>
-    <string name="autostart_text">Этот телефон не запускает приложения после перезагрузки без разрешения, и напоминания могут не прийти. Включите блокноту автозапуск.</string>
+    <string name="autostart_text">Этот телефон не запускает приложения после перезагрузки без разрешения, и напоминания могут не прийти. Найдите в списке автозапуска «%s» и включите переключатель.</string>
     <string name="autostart_open">Открыть автозапуск</string>
     <string name="not_now">Не сейчас</string>
 </resources>

@@ -277,7 +277,7 @@
     <string name="sound_none">No sound</string>
     <string name="sound_custom">Custom sound</string>
     <string name="autostart_title">Allow Autostart</string>
-    <string name="autostart_text">This phone does not start apps after a reboot unless you allow it, and reminders may be missed. Turn on Autostart for the notepad.</string>
+    <string name="autostart_text">This phone does not start apps after a reboot unless you allow it, and reminders may be missed. Find “%s” in the Autostart list and turn it on.</string>
     <string name="autostart_open">Open Autostart</string>
     <string name="not_now">Not now</string>
 </resources>

@@ -177,7 +177,7 @@ private fun ReminderSoundSection(viewModel: SettingsViewModel) {
     if (AutoStart.isRestricted()) {
         Spacer(Modifier.height(16.dp))
         Text(
-            stringResource(R.string.autostart_text),
+            stringResource(R.string.autostart_text, stringResource(R.string.app_name)),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
