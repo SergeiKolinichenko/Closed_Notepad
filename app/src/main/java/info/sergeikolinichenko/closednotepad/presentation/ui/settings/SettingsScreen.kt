@@ -1,6 +1,7 @@
 package info.sergeikolinichenko.closednotepad.presentation.ui.settings
 
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Password
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -52,6 +54,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import info.sergeikolinichenko.closednotepad.R
 import info.sergeikolinichenko.closednotepad.models.Settings
@@ -126,6 +129,12 @@ fun SettingsScreen(viewModel: SettingsViewModel, snackbarHostState: SnackbarHost
 
             HorizontalDivider(Modifier.padding(vertical = 24.dp))
 
+            // Before Android 8 a reminder always rings with the sound of the phone
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ReminderSoundSection(viewModel)
+                HorizontalDivider(Modifier.padding(vertical = 24.dp))
+            }
+
             TransferSection(viewModel)
 
             HorizontalDivider(Modifier.padding(vertical = 24.dp))
@@ -141,6 +150,28 @@ fun SettingsScreen(viewModel: SettingsViewModel, snackbarHostState: SnackbarHost
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+// One sound for all reminders, picked on the system screen: the phone's sounds or the user's own file
+@Composable
+private fun ReminderSoundSection(viewModel: SettingsViewModel) {
+    val sound by viewModel.reminderSound.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshReminderSound()
+        onPauseOrDispose {}
+    }
+
+    Text(stringResource(R.string.reminder_sound), style = MaterialTheme.typography.titleMedium)
+    Text(sound, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(Modifier.height(12.dp))
+    OutlinedButton(
+        onClick = { viewModel.reminderSoundSettings()?.let { runCatching { context.startActivity(it) } } }
+    ) {
+        Icon(Icons.Outlined.MusicNote, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(stringResource(R.string.choose_sound))
     }
 }
 

@@ -292,4 +292,8 @@
     <string name="widget_no_notes">Пока нет заметок для виджета. Закрытые заметки на главном экране не показываются.</string>
     <string name="widget_preview_title">Покупки</string>
     <string name="widget_preview_items">☐ Молоко\n☐ Хлеб\n☑ Яблоки</string>
+    <string name="reminder_sound">Звук напоминаний</string>
+    <string name="choose_sound">Выбрать звук</string>
+    <string name="sound_none">Без звука</string>
+    <string name="sound_custom">Свой звук</string>
 </resources>

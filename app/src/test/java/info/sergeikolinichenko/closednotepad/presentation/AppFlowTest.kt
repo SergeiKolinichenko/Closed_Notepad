@@ -11,9 +11,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.input.ImeAction
 import android.os.Looper
+import android.provider.Settings
 import kotlinx.coroutines.runBlocking
 import org.robolectric.Shadows.shadowOf
 import java.time.Duration
@@ -133,5 +135,19 @@ class AppFlowTest {
         compose.onNodeWithText("Undo").performClick()
         waitForText("Shopping ideas")
         compose.onAllNodesWithText("Shopping ideas").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun reminderSound_isChosenOnTheChannelScreenOfTheSystem() {
+        waitForText("Write down your first note")
+        shadowOf(compose.activity.application).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        compose.onNodeWithContentDescription("More options").performClick()
+        compose.onNodeWithText("Settings").performClick()
+        waitForText("Reminder sound")
+
+        compose.onNodeWithText("Choose sound").performScrollTo().performClick()
+        val intent = shadowOf(compose.activity).nextStartedActivity
+        assertEquals(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS, intent.action)
+        assertEquals("reminders", intent.getStringExtra(Settings.EXTRA_CHANNEL_ID))
     }
 }

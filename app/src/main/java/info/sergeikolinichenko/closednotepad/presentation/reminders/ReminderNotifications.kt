@@ -4,6 +4,9 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Application
 import android.app.PendingIntent
+import android.content.Intent
+import android.media.RingtoneManager
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationChannelCompat
@@ -31,6 +34,34 @@ class ReminderNotifications @Inject constructor(private val application: Applica
             ContextCompat.checkSelfPermission(application, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED)
 
+    // Since Android 8 the system keeps the sound of a channel and only its own screen can change it.
+    // Null on older versions, where a channel has no settings.
+    fun soundSettings(): Intent? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
+        // With notifications off the channel screen is of no use, the user has to turn them on first
+        if (!canNotify()) {
+            return Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, application.packageName)
+        }
+        createChannel()
+        return Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, application.packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, CHANNEL_ID)
+    }
+
+    // What the user hears now, for the settings screen. Reads the media store, not for the main thread.
+    fun soundTitle(): String {
+        if (!canNotify()) return application.getString(R.string.notifications_off)
+        createChannel()
+        val channel = manager.getNotificationChannelCompat(CHANNEL_ID)
+        val sound = channel?.sound
+        if (sound == null || channel.importance < NotificationManagerCompat.IMPORTANCE_DEFAULT) {
+            return application.getString(R.string.sound_none)
+        }
+        return runCatching { RingtoneManager.getRingtone(application, sound)?.getTitle(application) }.getOrNull()
+            ?: application.getString(R.string.sound_custom)
+    }
+
     @SuppressLint("MissingPermission")
     fun show(note: Note) {
         if (!canNotify()) return
@@ -47,6 +78,8 @@ class ReminderNotifications @Inject constructor(private val application: Applica
             .setContentText(text)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            // Sound and vibration before Android 8; later the channel decides
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(publicVersion)
             .setAutoCancel(true)

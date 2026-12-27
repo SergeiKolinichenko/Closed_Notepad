@@ -272,4 +272,8 @@
     <string name="widget_no_notes">No notes for a widget yet. Locked notes are not shown on the home screen.</string>
     <string name="widget_preview_title">Shopping</string>
     <string name="widget_preview_items">☐ Milk\n☐ Bread\n☑ Apples</string>
+    <string name="reminder_sound">Reminder sound</string>
+    <string name="choose_sound">Choose sound</string>
+    <string name="sound_none">No sound</string>
+    <string name="sound_custom">Custom sound</string>
 </resources>
